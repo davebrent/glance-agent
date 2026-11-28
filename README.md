@@ -216,6 +216,10 @@ If a `token` is set in the configuration file, API requests must include an `Aut
 
 ### `GET /api/sysinfo/all`
 
+`cpu.load1_percent` and `cpu.load15_percent` are rolling averages of CPU utilisation
+sampled once per second. After startup, each average uses the samples collected so
+far until its 1 or 15 minute window is full.
+
 Example response:
 
 ```json

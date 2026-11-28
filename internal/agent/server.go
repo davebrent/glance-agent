@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"fmt"
@@ -19,6 +20,11 @@ var cachedSystemInfo struct {
 }
 
 func serve(config *config) error {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	usage := &cpuUsage{}
+	go usage.run(ctx)
+
 	authorizationValue := []byte("Bearer " + config.Server.Token)
 
 	isAuthorized := func(r *http.Request, w http.ResponseWriter) bool {
@@ -44,6 +50,7 @@ func serve(config *config) error {
 
 		if time.Since(cachedSystemInfo.lastUpdate) > 1*time.Second {
 			info, errs := sysinfo.Collect(config.SystemInfoRequest)
+			info.CPU.Load1Percent, info.CPU.Load15Percent, info.CPU.LoadIsAvailable = usage.averages()
 			// Behind logDebug in the event that this gets called every second
 			// and there are a lot of errors, it could get very spammy
 			if logDebug {
