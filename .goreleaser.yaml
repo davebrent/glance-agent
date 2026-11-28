@@ -1,7 +1,5 @@
-project_name: glanceapp/agent
-
-checksum:
-  disable: true
+version: 2
+project_name: agent
 
 builds:
   - binary: agent
@@ -9,6 +7,8 @@ builds:
       - CGO_ENABLED=0
     goos:
       - linux
+      - darwin
+      - windows
     goarch:
       - amd64
       - arm64
@@ -16,47 +16,23 @@ builds:
       - "386"
     goarm:
       - "7"
+    ignore:
+      - goos: darwin
+        goarch: arm
+      - goos: darwin
+        goarch: "386"
+      - goos: windows
+        goarch: arm
     ldflags:
       - -s -w -X github.com/glanceapp/agent/internal/agent.buildVersion={{ .Tag }}
 
 archives:
-  -
-    name_template: "agent-{{ .Os }}-{{ .Arch }}{{ with .Arm }}v{{ . }}{{ end }}"
+  - name_template: "agent-{{ .Os }}-{{ .Arch }}{{ with .Arm }}v{{ . }}{{ end }}"
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
     files:
       - nothing*
-
-dockers:
-  - image_templates:
-      - &amd64_image "{{ .ProjectName }}:{{ .Tag }}-amd64"
-    build_flag_templates:
-      - --platform=linux/amd64
-    goarch: amd64
-    use: buildx
-    dockerfile: Dockerfile.goreleaser
-
-  - image_templates:
-      - &arm64v8_image "{{ .ProjectName }}:{{ .Tag }}-arm64"
-    build_flag_templates:
-      - --platform=linux/arm64
-    goarch: arm64
-    use: buildx
-    dockerfile: Dockerfile.goreleaser
-
-  - image_templates:
-      - &armv7_image "{{ .ProjectName }}:{{ .Tag }}-armv7"
-    build_flag_templates:
-      - --platform=linux/arm/v7
-    goarch: arm
-    goarm: 7
-    use: buildx
-    dockerfile: Dockerfile.goreleaser
-
-docker_manifests:
-  - name_template: "{{ .ProjectName }}:{{ .Tag }}"
-    image_templates: &multiarch_images
-      - *amd64_image
-      - *arm64v8_image
-      - *armv7_image
-  - name_template: "{{ .ProjectName }}:latest"
-    skip_push: auto
-    image_templates: *multiarch_images

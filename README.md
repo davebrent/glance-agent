@@ -17,41 +17,9 @@
 ## Installation
 Choose one of the following methods:
 
-<details>
-<summary><strong>Docker container</strong></summary>
-<br>
-
-
-> [!NOTE]
->
-> So long as the container hasn't been restricted, the reported CPU load and memory usage should match those of the host. For disk usage, you'll need to mount the relevant mountpoints into the container.
-
-```yml
-services:
-  glance-agent:
-    container_name: glance-agent
-    image: glanceapp/agent
-    environment:
-      # Optional, leave empty or comment out for no authentication
-      TOKEN: your_auth_token_here
-    volumes:
-      # Add your mount points below in the format host_path:container_path with :ro suffix for read-only
-      - /storage:/storage:ro
-    ports:
-      - 27973:27973
-```
-
-Then, add the following entry to your `servers` list in Glance's `server-stats` widget:
-
-```yml
-- type: remote
-  name: Custom Server Name
-  url: http://<server IP or domain>:27973
-  token: <token from above, if set>
-```
-
-<br>
-</details>
+Download `agent-linux-armv7.tar.gz` for 32-bit Raspberry Pi OS on a Raspberry Pi 4,
+`agent-linux-arm64.tar.gz` for 64-bit Raspberry Pi OS, or `agent-linux-amd64.tar.gz`
+for x86-64 Linux. The release also includes Linux x86, macOS, and Windows builds.
 
 <details>
 <summary><strong>Automatic installation as a systemd service</strong></summary>
@@ -177,15 +145,6 @@ MOUNTPOINTS="/mnt/data, /mnt/backups"
 
 If you set `HIDE_MOUNTPOINTS_BY_DEFAULT=true` then all mountpoints will be hidden by default, except for those specified in this variable.
 
-> [!IMPORTANT]
->
-> When inside a Docker container you must specify the mountpoints **mounted into the container**. For example, if in your docker-compose you have:
-> ```yml
-> volumes:
->   - /dir/on/host:/dir/in/container:ro
-> ```
-> then you must specify `/dir/in/container` in the `MOUNTPOINTS` environment variable.
-
 To give a mountpoint a custom name, use the format `<mountpoint>:<name>`, for example:
 
 ```
@@ -199,12 +158,13 @@ MOUNTPOINTS="/mnt/data:Data, !/etc/hostname"
 ```
 
 
-> [!NOTE]
->
-> When inside a Docker container, some common mountpoints such as `/etc/hosts`, `etc/hostname` and `/etc/resolv.conf` are automatically hidden.
-
-
 <br>
+
+## Releases
+
+Push a version tag such as `v1.2.3` to build and publish the platform archives on
+GitHub Releases. You can also run the **Create release** workflow manually with an
+existing version tag.
 
 ## API
 
